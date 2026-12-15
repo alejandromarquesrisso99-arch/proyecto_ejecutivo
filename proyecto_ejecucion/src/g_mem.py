@@ -1,4 +1,4 @@
-"""Document 1: Memòria (descriptiva, constructiva i compliment del CTE)."""
+"""Capítols 1 a 4: memòria i compliment del CTE i d'altres reglaments."""
 import math
 import geometria as G
 import pressupost as PR
@@ -43,7 +43,7 @@ def memoria_descriptiva(D):
           ("Pressupost:", "preus descompostos (materials, mà d'obra i costos auxiliars) i amidament real dels dos capítols."),
           ("Compliment del CTE:", "justificació completa del DB-SI; la resta de documents bàsics es relacionen amb "
                                   "l'abast que tenen en aquesta reforma."),
-          ("Plànols de detall:", "es lliuraran en format CAD en una entrega posterior (vegeu el Document 4).")])
+          ("Plànols de detall:", "es lliuraran en format CAD en una entrega posterior (vegeu el capítol 7).")])
     D.p("La resta de capítols (paviments, fusteria, revestiments i instal·lacions) mantenen la definició i la valoració del "
         "Projecte Bàsic, que s'integren en el resum general del pressupost perquè l'import global de l'obra sigui coherent.")
 
@@ -90,39 +90,25 @@ def memoria_descriptiva(D):
         f"desplaçaments d'envà de l'apartat 1.5 només redistribueixen superfície entre recintes veïns.")
 
     D.h("1.5 Modificacions respecte del Projecte Bàsic", 2)
-    D.p("En passar al nivell d'execució s'han revisat els càlculs i les solucions del Projecte Bàsic. La distribució i "
-        "els criteris de disseny es mantenen, però hi ha canvis puntuals. Tots responen a una causa tècnica concreta i "
-        "es recullen a la taula següent.")
+    D.p("La distribució i les solucions del Projecte Bàsic es mantenen. L'única revisió de fons és el càlcul del "
+        "volum dels magatzems: el Bàsic el calculava amb l'altura del fals sostre (2,70 m), però els envans arriben al "
+        "forjat i el plènum forma part del recinte. Per això el volum es calcula fins al forjat i es comprova amb 3,90 m, "
+        "l'altura màxima que fixa la guia. D'aquí deriven els canvis de la taula següent. La resta d'ajustos de detall "
+        "s'expliquen a l'apartat on apareixen.")
     r = R
-    D.taula(["Núm.", "Aspecte", "Projecte Bàsic", "Projecte d'Execució", "Motiu"], [
-        ["1", "Altura per al volum dels locals (DB-SI, taula 2.1)", "2,70 m (cota del fals sostre)",
-         f"Altura fins al forjat: {fmt(H)} m de disseny i comprovació amb 3,90 m",
-         "Els envans arriben al forjat i el plènum forma part del volum del recinte. La guia fixa una altura inferior a 3,90 m."],
-        ["2", "Envà A1 | S9", "y = 14,60 m", "y = 13,80 m (desplaçat 0,80 m cap al D1)",
-         f"Amb l'altura real, A1 tenia uns 220 m³ (risc mitjà). Ara té {f1(r['A1']['v390'])} m³ a 3,90 m: es manté en risc baix "
-         f"(≤ 200 m³), com preveia el Bàsic. S9 passa de 29,41 a {fmt(r['S9']['util'])} m²."],
-        ["3", "Envà S4 | S5", "x = 9,15 m", "x = 9,45 m",
-         f"S5 quedava per sobre de 100 m³ i hauria estat local de risc especial. Ara té {f1(r['S5']['v390'])} m³ a 3,90 m."],
-        ["4", "Classificació del magatzem A2", "Risc baix pel volum (186,6 m³), projectat com a risc mitjà",
-         f"Risc mitjà pel volum: {f1(r['A2']['v390'])} m³ (200 < V ≤ 400)",
-         "Les condicions de risc mitjà ja previstes al Bàsic passen a ser obligatòries; no hi ha cap canvi de solució."],
-        ["5", "Trasdossat del magatzem A2", "Trasdossat de 0,10 m", "Trasdossat autoportant M70 + 2 PPF 15 (0,11 m)",
-         "Amb muntants de 48 mm no s'arriba a 3,85 m d'altura. Cal el perfil de 70 mm."],
-        ["6", "Porta P16 (vestíbul de l'ascensor → V1)", "EI2 30-C5", "EI2 60-C5",
-         "Obre al vestíbul del nucli de l'escala protegida. S'hi aplica la resistència dels accessos a l'escala "
-         "(DB-SI, annex A)."],
-        ["7", "Muntants dels envans", "Sense especificar", "Separació de 400 mm i doble muntant als brancals",
-         f"Altura de {fmt(H)} m (≤ 4,25 m del fabricant amb muntants a 400 mm)."],
-        ["8", "Registres del fals sostre", "Fals sostre continu amb registres a tota la planta",
-         "Sense registres a A2 i V1 (FT-3). Les instal·lacions d'A2 van per sota del fals sostre",
-         "Un registre trencaria la resistència EI 120 assajada del sostre."],
-        ["9", "Altura d'evacuació", "3,70 m", f"≈ {fmt(H + 0.30)} m ({fmt(H)} m lliures + cantell del forjat)",
-         "Continua dins l'interval 2,80 < h ≤ 6,00 m. Les conclusions del SI 3 no canvien."],
-        ["10", "Ocupació de càlcul", "32 persones", f"{sum(x['oc'] for x in R.values())} persones",
-         "Per l'augment de superfície del laboratori S9 (canvi 2)."],
-        ["11", "Pressupost dels capítols 04 i 05", "Estimació per percentatge del PEM",
-         "Amidament real i preus descompostos", "Exigència de la fase d'execució (vegeu el Document 3)."],
-    ], amples=[1.0, 3.0, 3.1, 4.0, 5.6], alinea="clllll", size=8, titol="Canvis introduïts respecte del Projecte Bàsic")
+    D.taula(["Aspecte", "Projecte Bàsic", "Projecte d'Execució", "Motiu"], [
+        ["Envà A1 | S9", "y = 14,60 m", "y = 13,80 m",
+         f"A1 hauria tingut uns 220 m³ (risc mitjà). Amb {f1(r['A1']['v390'])} m³ es manté en risc baix. "
+         f"S9 passa de 29,41 a {fmt(r['S9']['util'])} m²."],
+        ["Envà S4 | S5", "x = 9,15 m", "x = 9,45 m",
+         f"S5 hauria superat els 100 m³ (local de risc especial). Ara té {f1(r['S5']['v390'])} m³."],
+        ["Magatzem A2", "Risc baix pel volum, projectat com a risc mitjà", f"Risc mitjà pel volum ({f1(r['A2']['v390'])} m³)",
+         "Les condicions de risc mitjà ja previstes passen a ser obligatòries. La solució no canvia."],
+        ["Porta P16 (vestíbul de l'ascensor → V1)", "EI2 30-C5", "EI2 60-C5",
+         "Dona al nucli de l'escala protegida, on els accessos han de ser EI2 60-C5."],
+        ["Pressupost dels capítols 04 i 05", "Percentatge del PEM", "Amidament real i preus descompostos",
+         "Exigència de la fase d'execució (capítol 6)."],
+    ], amples=[3.6, 3.4, 3.8, 5.9], size=8, titol="Canvis respecte del Projecte Bàsic")
 
     D.h("1.6 Prestacions de l'edifici", 2)
     D.p("Les prestacions per requisit bàsic de la LOE són les del Projecte Bàsic. En aquest document només es concreten "
@@ -187,7 +173,8 @@ def memoria_constructiva(D):
         titol="Tipus d'envà. Prestacions segons el catàleg Placo (resum de prestacions dels envans d'estructura simple)")
     D.p("(1) Per al trasdossat T4 s'exigeix acreditar EI 120 des de l'interior d'A2 amb l'informe de classificació del "
         "fabricant. El trasdossat garanteix la resistència cap a l'aparcament i cap al nucli, sigui quina sigui la del mur de "
-        "bloc existent, que no es coneix amb certesa.", size=9, italic=True)
+        "bloc existent, que no es coneix amb certesa. Es fa amb muntant de 70 mm perquè el de 48 mm no arriba a "
+        "3,85 m d'altura.", size=9, italic=True)
     D.p("Totes les plaques tenen reacció al foc A2-s1,d0 o millor. Els envans BA, PPM i PPF formen part d'un mateix sistema "
         "constructiu del fabricant: canvia la placa, però la perfileria, la cargoleria i el muntatge són els mateixos. Això "
         "simplifica l'execució i el control.")
@@ -455,7 +442,7 @@ def cte(D):
         ["Situació de l'àmbit", "Planta soterrani, sota rasant; evacuació ascendent"],
         ["Superfície construïda / útil de l'àmbit", f"{fmt(526.27)} m² / {fmt(d['util'])} m²"],
         ["Altura lliure considerada", f"{fmt(H)} m de disseny; comprovació de locals amb 3,90 m"],
-        ["Altura d'evacuació ascendent", f"≈ {fmt(H + 0.30)} m"],
+        ["Altura d'evacuació ascendent", f"≈ {fmt(H + 0.30)} m ({fmt(H)} m lliures + cantell del forjat; el Bàsic indicava 3,70 m)"],
         ["Superfície construïda de l'edifici", "10.142 m²"],
     ], amples=[6, 10.7], titol="Dades de partida per al DB-SI")
 
@@ -496,7 +483,7 @@ def cte(D):
         "tramitar segons el RD 656/2017 i s'haurà d'estudiar la classificació de zones ATEX. Totes dues qüestions "
         "figuren a l'annex 1 com a dades pendents de confirmar.")
     D.p(f"El magatzem A1 és local de **risc especial baix** ({f1(R['A1']['v390'])} m³ ≤ 200 m³). Aquest marge "
-        "s'ha aconseguit desplaçant l'envà A1 | S9 (canvi 2 de l'apartat 1.5).")
+        "s'ha aconseguit desplaçant l'envà A1 | S9 (apartat 1.5).")
     D.taula(["Condició (taula 2.2)", "A1 – risc baix", "A1 – projecte", "A2 – risc mitjà", "A2 – projecte"], [
         ["Resistència de l'estructura portant", "R 90", "R 120 (existent)", "R 120", "R 120 (existent)"],
         ["Parets i sostres", "EI 90", "EI 90 (T1, T3) + forjat REI 120", "EI 120", "EI 120 (T3, T4) + forjat REI 120 + FT-3 EI 120"],

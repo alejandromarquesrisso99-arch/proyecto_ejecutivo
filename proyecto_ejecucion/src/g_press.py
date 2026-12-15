@@ -1,4 +1,4 @@
-"""Document 3: Amidaments i pressupost."""
+"""Capítol 6: Amidaments i pressupost."""
 import pressupost as PR
 from docbase import fmt, eur
 from dades import tot
@@ -97,7 +97,8 @@ def pressupost(D):
     press = d["press"]
     amid = d["amid"]
 
-    D.h("1. Criteris de valoració i fonts de preus", 2)
+    D.h("6. Amidaments i pressupost", 1)
+    D.h("6.1 Criteris de valoració i fonts de preus", 2)
     D.ll([("Abast:", "es valoren amb amidament real i preus descompostos els capítols 04 (fàbriques i envans) i 05 "
                      "(falsos sostres). La resta de capítols mantenen la valoració del Projecte Bàsic."),
           ("Amidament:", "s'ha fet sobre el model geomètric de la planta reformada, el mateix que s'ha utilitzat per a les "
@@ -120,7 +121,7 @@ def pressupost(D):
                             "licitació. No s'aplica cap coeficient per no introduir una dada no contrastada (annex 1, H7).")])
 
     # ---------------------------------------------------------------- elementals
-    D.h("2. Quadre de preus elementals", 2)
+    D.h("6.2 Quadre de preus elementals", 2)
     usats = []
     for k in PR.P:
         for e, q in PR.P[k]["comp"]:
@@ -137,7 +138,7 @@ def pressupost(D):
     D.p("Font: CY = CYPE Generador de Preus (base Espanya, 15-12-2026); PL = tarifa Isover-Placo 2025.", size=8.5, italic=True)
 
     # ---------------------------------------------------------------- descompostos
-    D.h("3. Quadre de preus descompostos (quadre de preus núm. 2)", 2)
+    D.h("6.3 Quadre de preus descompostos (quadre de preus núm. 2)", 2)
     for k, p in PR.P.items():
         lin, mat, mo, maq, cdc, ci, totp = PR.descompost(k)
         D.h(f"{k} · {p['ut']} · {p['curt']}", 4)
@@ -156,7 +157,7 @@ def pressupost(D):
         D.p("Justificació del rendiment: " + p["nota"], size=8.5, italic=True)
 
     # ---------------------------------------------------------------- amidaments
-    D.h("4. Amidaments", 2)
+    D.h("6.4 Amidaments", 2)
     for cap, (nom, files, totc) in press.items():
         D.h(f"Capítol {cap}. {nom.capitalize()}", 3)
         for cod, ut, curt, q, pu, imp in files:
@@ -170,14 +171,14 @@ def pressupost(D):
                     total=["Total amidament", "", "", "", "", q])
 
     # ---------------------------------------------------------------- pressupost
-    D.h("5. Pressupost dels capítols desenvolupats", 2)
+    D.h("6.5 Pressupost dels capítols desenvolupats", 2)
     for cap, (nom, files, totc) in press.items():
         rows = [[cod, ut, curt, q, pu, imp] for cod, ut, curt, q, pu, imp in files]
         D.taula(["Codi", "Ut.", "Descripció", "Amidament", "Preu (€)", "Import (€)"], rows,
                 amples=[1.4, 0.9, 8.4, 2.0, 1.8, 2.2], alinea="lllrrr", size=8,
                 total=["", "", f"TOTAL CAPÍTOL {cap}", "", "", totc], titol=f"Capítol {cap}. {nom.capitalize()}")
 
-    D.h("5.1 Desglossament per naturalesa del cost", 3)
+    D.h("6.5.1 Desglossament per naturalesa del cost", 3)
     rows = []
     tt = [0, 0, 0, 0]
     for cap, (nom, files, totc) in press.items():
@@ -201,7 +202,7 @@ def pressupost(D):
         "auxiliars inclouen els mitjans auxiliars (2 %) i els costos indirectes (3 %).")
 
     # ---------------------------------------------------------------- quadre 1
-    D.h("6. Quadre de preus núm. 1 (en lletra)", 2)
+    D.h("6.6 Quadre de preus núm. 1 (en lletra)", 2)
     rows = []
     for k, p in PR.P.items():
         pu = PR.preu(k)
@@ -211,7 +212,7 @@ def pressupost(D):
 
     # ---------------------------------------------------------------- resum
     files, pem, gg, bi, pbl, iva, total = resum_global()
-    D.h("7. Resum general del pressupost", 2)
+    D.h("6.7 Resum general del pressupost", 2)
     rows = [[c, n, a, b, nota] for c, n, a, b, nota in files]
     D.taula(["Cap.", "Capítol", "PB (€)", "PE (€)", "Origen"], rows, amples=[1.0, 4.9, 2.3, 2.3, 6.2], alinea="llrrl",
             size=8, total=["", "Pressupost d'execució material (PEM)", sum(f[2] for f in files), pem, ""],

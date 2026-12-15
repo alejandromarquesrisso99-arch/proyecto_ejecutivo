@@ -1,4 +1,4 @@
-"""Annexos a la memòria."""
+"""Capítol 8: Annexos."""
 import pressupost as PR
 from docbase import fmt, eur
 from dades import tot, H
@@ -9,7 +9,7 @@ def _q(cod):
 
 
 def annexos(D, pem, pec):
-    D.h("Annexos a la memòria", 1)
+    D.h("8. Annexos", 1)
 
     # ------------------------------------------------------------------ A1
     D.h("Annex 1. Hipòtesis de càlcul i dades pendents de confirmar", 2)
@@ -30,7 +30,7 @@ def annexos(D, pem, pec):
         ["H6", "Resistència al foc dels murs existents", "EI 120 (projecte original)", "El trasdossat T4 cobreix A2 "
          "sigui quina sigui la del mur. A V2 s'han de comprovar els murs cap a l'aparcament."],
         ["H7", "Preus de referència", "Base CYPE (Espanya) i tarifa Placo 2025", "Als preus de Mallorca s'hi ha "
-         "d'afegir el sobrecost insular, que es pot estimar entre un 5 i un 10 %. Vegeu el Document 3."],
+         "d'afegir el sobrecost insular, que es pot estimar entre un 5 i un 10 %. Vegeu el capítol 6."],
         ["H8", "Ubicació de les botelles de CO2", "Armari EI 120 fora d'A2", "Si no hi ha espai, cal habilitar un recinte "
          "específic i actualitzar la distribució."],
     ], amples=[1.1, 3.9, 4.2, 7.5], alinea="clll", size=8, titol="Hipòtesis i dades a confirmar")
@@ -40,7 +40,7 @@ def annexos(D, pem, pec):
     D.p("Aquest pla segueix l'esquema de l'article 7 de la Part I del CTE (control de recepció, control d'execució i "
         "control de l'obra acabada) i el model simplificat de pla de control facilitat a l'assignatura. Només cobreix els "
         "capítols 04 i 05. La resta s'inclourà en la versió final del projecte.")
-    D.h("A2.1 Control de recepció de productes", 3)
+    D.h("Annex 2.1 Control de recepció de productes", 3)
     D.taula(["Producte", "Documentació exigida", "Comprovacions en la recepció", "Lot"], [
         ["Plaques de guix laminat (BA, PPM, PPF)", "DdP i marcatge CE (UNE-EN 520). Tipus A/H1/DF", "Marcatge de cada placa, "
          "gruix, vores i estat (sense cops ni humitat)", "Cada subministrament"],
@@ -53,7 +53,7 @@ def annexos(D, pem, pec):
         ["Segellats i collarins", "ETA/DEE i classificació EI", "Producte i dimensió adequats al pas", "Cada tipus"],
         ["Perfils UPN de la llinda", "Certificat 3.1 (UNE-EN 10204) S275JR", "Secció, longitud i imprimació", "Únic"],
     ], amples=[3.6, 4.5, 5.0, 3.6], size=8, titol="Control de recepció")
-    D.h("A2.2 Control d'execució", 3)
+    D.h("Annex 2.2 Control d'execució", 3)
     D.taula(["Fase", "Comprovació", "Criteri d'acceptació", "Freqüència"], [
         ["Replanteig", "Posició d'envans, portes i passos", "± 10 mm", "100 % (punt d'aturada)"],
         ["Estructura", "Banda estanca, ancoratges, separació de muntants, doble muntant a brancals", "Segons plànols; "
@@ -64,7 +64,7 @@ def annexos(D, pem, pec):
         ["Fals sostre", "Penjades, nivell, junta perimetral, sense registres a FT-3", "± 2 mm/2 m; penjades segons tipus", "1 per recinte"],
         ["Llindes", "Recolzament, morter, massissat de brancals", "≥ 0,20 m per costat", "100 %"],
     ], amples=[2.4, 5.6, 4.6, 4.1], size=8, titol="Control d'execució")
-    D.h("A2.3 Control de l'obra acabada", 3)
+    D.h("Annex 2.3 Control de l'obra acabada", 3)
     D.p("Al final s'ha de fer una inspecció visual de la planor i dels acabats (Q2, amb llum rasant), i comprovar que "
         "les trampilles i les portes EI funcionen. També s'ha d'entregar un dossier amb els informes de classificació, "
         "els certificats dels instal·ladors de segellats i un plànol «as built» dels passos d'instal·lacions de cada "

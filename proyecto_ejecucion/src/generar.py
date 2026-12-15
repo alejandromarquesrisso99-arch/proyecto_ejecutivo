@@ -84,8 +84,8 @@ def portada(D):
         d.add_paragraph()
     p = d.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    r = p.add_run("Document 1. Memòria i annexos · Document 2. Plec de condicions · Document 3. Amidaments i "
-                  "pressupost · Document 4. Plànols")
+    r = p.add_run("1. Memòria descriptiva · 2. Memòria constructiva · 3. Compliment del CTE · 4. Altres reglaments · "
+                  "5. Plec de condicions · 6. Amidaments i pressupost · 7. Plànols · 8. Annexos")
     r.font.size = Pt(9)
     r.font.color.rgb = B.ACCENT
 
@@ -133,20 +133,8 @@ def signatura(D):
     r.font.size = Pt(10)
 
 
-def portadeta(D, num, titol, sub):
-    for _ in range(8):
-        D.d.add_paragraph()
-    p = D.d.add_paragraph()
-    D.h(f"Document {num}. {titol}", 1)
-    p = D.d.add_paragraph()
-    r = p.add_run(sub)
-    r.font.size = Pt(11)
-    r.italic = True
-    r.font.color.rgb = B.GRIS
-    D.salt()
-
-
 def plans(D):
+    D.h("7. Plànols", 1)
     D.p("Els plànols d'execució es dibuixaran en CAD a partir de la base del Projecte Bàsic. S'hi incorporaran les "
         "cotes, els tipus d'envà i de sostre i els detalls justificats en aquest document. Fins aleshores, les figures 1 i "
         "2 de la memòria fan de referència gràfica per als amidaments.")
@@ -170,29 +158,23 @@ def construir(toc):
     D.titols = []
     index(D, toc)
 
-    D.seccio_nova(TITOL_CURT, "DOCUMENT 1 · MEMÒRIA")
-    portadeta(D, 1, "Memòria", "Memòria descriptiva i constructiva, compliment del CTE i annexos")
+    D.seccio_nova(TITOL_CURT, "A. Marqués Risso · desembre 2026")
     g_mem.memoria_descriptiva(D)
+    D.salt()
     g_mem.memoria_constructiva(D)
+    D.salt()
     g_mem.cte(D)
+    D.salt()
+    g_plec.plec(D)
+    D.salt()
+    g_press.pressupost(D)
+    D.salt()
+    plans(D)
+    D.salt()
     from g_press import resum_global
     files, pem, gg, bi, pbl, iva, total = resum_global()
     g_annex.annexos(D, pem, total)
     signatura(D)
-
-    D.seccio_nova(TITOL_CURT, "DOCUMENT 2 · PLEC DE CONDICIONS")
-    portadeta(D, 2, "Plec de condicions", "Condicions facultatives, econòmiques i tècniques particulars")
-    g_plec.plec(D)
-    signatura(D)
-
-    D.seccio_nova(TITOL_CURT, "DOCUMENT 3 · AMIDAMENTS I PRESSUPOST")
-    portadeta(D, 3, "Amidaments i pressupost", "Preus elementals, descompostos, amidaments i resum general")
-    g_press.pressupost(D)
-    signatura(D)
-
-    D.seccio_nova(TITOL_CURT, "DOCUMENT 4 · PLÀNOLS")
-    portadeta(D, 4, "Plànols", "Relació de plànols")
-    plans(D)
     return D
 
 
