@@ -1,210 +1,182 @@
-"""Comprobaciones numéricas de la propuesta: ocupación, recorridos de
-evacuación, volúmenes de los locales de riesgo y mediciones base.
+"""Comprovacions numèriques: ocupació, volums de risc, recorreguts d'evacuació
+i amidaments base dels capítols desenvolupats.
 
-Los recorridos se calculan como distancia geodésica sobre una malla de 5 cm del
-espacio libre (se descuentan tabiques y pilares; las puertas se abren en el
-tabique con su anchura de hoja). Se usa conectividad de 16 direcciones, que
-aproxima la distancia real con error < 1 %.
+Els recorreguts es calculen com a distància geodèsica sobre una malla de 5 cm
+de l'espai lliure (es descompten envans i pilars; les portes s'obren amb la
+seva amplada), amb connectivitat de 16 direccions (error < 1 %).
 """
 import heapq
 import math
 from functools import lru_cache
 
 import numpy as np
+import shapely
 from shapely.geometry import LineString, box
 
 import geometria as G
 
-PASO = 0.05
-DENSIDAD = {"lab": 5.0, "alm": 40.0, "trab": 10.0, "nulo": None}
-
-# Salidas de planta / del sector (puertas que dan a otro sector o a escalera)
-SALIDAS = {"SP-E": "PN-1", "SP-N": "PV-1"}
-# Zonas desde las que existen dos recorridos alternativos (pasillos P-1 y P-2:
-# desde cualquier punto se puede ir hacia SP-E o hacia SP-N en sentidos opuestos)
-ZONAS_ALTERNATIVAS = ("P-1", "P-2")
+PAS = 0.05
+DENSITAT = {"lab": 5.0, "alm": 40.0, "nul": None}
+MUR_EXISTENT = 0.30          # gruix dels murs perimetrals existents (mitja part = 0,15)
 
 
-def _puerta_rect(cod):
-    for c, _, ancho, _, (x, y) in G.PUERTAS:
-        if c != cod:
-            continue
-        # orientación: buscar el tabique o el contorno que la contiene
-        if abs(x) < 1e-6 or abs(x - G.LX) < 1e-6 or abs(x - 22.10) < 1e-6 and y < 6.6:
-            return box(x - 0.40, y - ancho / 2, x + 0.40, y + ancho / 2), "v"
-        if abs(y - G.LY) < 1e-6:
-            return box(x - ancho / 2, y - 0.40, x + ancho / 2, y + 0.40), "h"
-        for a, b, c2, d, _ in G.TABIQUES:
-            ln = LineString([(a, b), (c2, d)])
-            if ln.distance(box(x, y, x, y).centroid) < 1e-6:
-                if abs(a - c2) < 1e-6:
-                    return box(x - 0.20, y - ancho / 2, x + 0.20, y + ancho / 2), "v"
-                return box(x - ancho / 2, y - 0.20, x + ancho / 2, y + 0.20), "h"
-        raise ValueError(cod)
-    raise KeyError(cod)
+# ---------------------------------------------------------------- ocupació
+def ocupacio():
+    out = {}
+    for cod, (u, _) in G.recintos().items():
+        d = DENSITAT[G.RECINTOS[cod][3]]
+        out[cod] = 0 if d is None else max(1, math.ceil(u.area / d - 1e-9))
+    return out
+
+
+# ---------------------------------------------------------------- volums
+def sup_construida(cod):
+    """Superfície construïda del recinte: a eixos dels envans i fins a la meitat
+    del mur existent en els costats que toquen el perímetre o el nucli."""
+    _, e = G.recintos()[cod]
+    extra = 0.0
+    contorn = G.ambito().boundary
+    for a, b in zip(e.exterior.coords[:-1], e.exterior.coords[1:]):
+        seg = LineString([a, b])
+        if seg.length > 1e-6 and contorn.buffer(1e-4).contains(seg):
+            extra += seg.length * MUR_EXISTENT / 2
+    return e.area + extra
+
+
+def volum(cod, h=G.H_CALC):
+    return sup_construida(cod) * h
+
+
+# ---------------------------------------------------------------- evacuació
+def _porta_rect(p):
+    cod, _, ample, _, (x, y), ori = p
+    a = max(ample, 0.80)
+    if ori == "v":
+        return box(x - 0.30, y - a / 2, x + 0.30, y + a / 2)
+    return box(x - a / 2, y - 0.30, x + a / 2, y + 0.30)
 
 
 @lru_cache(None)
 def malla():
-    nx, ny = int(round(G.LX / PASO)), int(round(G.LY / PASO))
-    xs = (np.arange(nx) + 0.5) * PASO
-    ys = (np.arange(ny) + 0.5) * PASO
-    import shapely
-    libre = G.ambito().difference(G.tabiques_poly()).difference(G.pilares_poly())
-    for c, *_ in G.PUERTAS:
-        r, _ = _puerta_rect(c)
-        libre = libre.union(r.intersection(G.box(0, 0, G.LX, G.LY)).difference(G.NUCLEO))
+    nx, ny = int(round(G.LX / PAS)), int(round(G.LY / PAS))
+    xs = (np.arange(nx) + 0.5) * PAS
+    ys = (np.arange(ny) + 0.5) * PAS
+    lliure = G.ambito().difference(G.tabiques_poly()).difference(G.pilares_poly())
+    for p in G.PUERTAS:
+        lliure = lliure.union(_porta_rect(p).intersection(G.ambito()))
     X, Y = np.meshgrid(xs, ys, indexing="ij")
-    ok = shapely.contains_xy(libre, X, Y)
-    return xs, ys, ok
+    return xs, ys, shapely.contains_xy(lliure, X, Y)
 
 
-def _celda(x, y):
+def _cel(x, y):
     xs, ys, ok = malla()
-    i = min(max(int(x / PASO), 0), len(xs) - 1)
-    j = min(max(int(y / PASO), 0), len(ys) - 1)
-    # acercar a la celda libre más próxima
+    i0, j0 = int(min(max(x, 0), G.LX - 1e-6) / PAS), int(min(max(y, 0), G.LY - 1e-6) / PAS)
     best, bd = None, 1e9
-    for di in range(-12, 13):
-        for dj in range(-12, 13):
-            a, b = i + di, j + dj
-            if 0 <= a < len(xs) and 0 <= b < len(ys) and ok[a, b]:
-                d = di * di + dj * dj
-                if d < bd:
-                    best, bd = (a, b), d
+    for di in range(-14, 15):
+        for dj in range(-14, 15):
+            a, b = i0 + di, j0 + dj
+            if 0 <= a < len(xs) and 0 <= b < len(ys) and ok[a, b] and di * di + dj * dj < bd:
+                best, bd = (a, b), di * di + dj * dj
     return best
 
 
-_VEC = [(1, 0), (0, 1), (-1, 0), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1),
-        (2, 1), (1, 2), (-2, 1), (-1, 2), (2, -1), (1, -2), (-2, -1), (-1, -2)]
+_V = [(1, 0), (0, 1), (-1, 0), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1),
+      (2, 1), (1, 2), (-2, 1), (-1, 2), (2, -1), (1, -2), (-2, -1), (-1, -2)]
 
 
-def dijkstra(fuentes):
-    xs, ys, ok = malla()
+def dijkstra(fonts):
+    _, _, ok = malla()
     D = np.full(ok.shape, np.inf)
-    h = []
-    for c in fuentes:
+    h = [(0.0, c) for c in fonts]
+    for c in fonts:
         D[c] = 0.0
-        h.append((0.0, c))
     heapq.heapify(h)
     nx, ny = ok.shape
+    sg = lambda v: (v > 0) - (v < 0)
     while h:
         d, (i, j) = heapq.heappop(h)
         if d > D[i, j]:
             continue
-        for di, dj in _VEC:
+        for di, dj in _V:
             a, b = i + di, j + dj
             if not (0 <= a < nx and 0 <= b < ny) or not ok[a, b]:
                 continue
-            if abs(di) == 2 or abs(dj) == 2:  # paso de caballo: exigir celdas intermedias libres
-                if not ok[i + (di > 0) - (di < 0), j] or not ok[i, j + (dj > 0) - (dj < 0)]:
-                    continue
-            elif di and dj and (not ok[a, j] or not ok[i, b]):
+            if (di and dj) and (not ok[i + sg(di), j] or not ok[i, j + sg(dj)] or not ok[a - sg(di), b] and abs(di) == 2):
                 continue
-            nd = d + PASO * math.hypot(di, dj)
+            nd = d + PAS * math.hypot(di, dj)
             if nd < D[a, b]:
                 D[a, b] = nd
                 heapq.heappush(h, (nd, (a, b)))
     return D
 
 
-def _punto_puerta(cod):
-    for c, _, _, _, (x, y) in G.PUERTAS:
-        if c == cod:
-            return x, y
+def _porta(cod):
+    return next(p for p in G.PUERTAS if p[0] == cod)
 
 
 def _mascara(poly):
-    import shapely
     xs, ys, ok = malla()
     X, Y = np.meshgrid(xs, ys, indexing="ij")
     return shapely.contains_xy(poly, X, Y) & ok
 
 
 @lru_cache(None)
-def campos():
-    fuentes_salida = {k: [_celda(*_punto_puerta(p))] for k, p in SALIDAS.items()}
-    D = {k: dijkstra(v) for k, v in fuentes_salida.items()}
-    rec = G.recintos()
-    m = np.zeros_like(malla()[2])
-    for z in ZONAS_ALTERNATIVAS:
-        m |= _mascara(rec[z][0])
-    D["ALT"] = dijkstra([tuple(c) for c in np.argwhere(m)])
+def camps():
+    D = {}
+    for nom, pcs in G.SALIDAS.items():
+        D[nom] = dijkstra([_cel(*_porta(pc)[4]) for pc in pcs])
+    # punts amb dos recorreguts alternatius: tot el distribuïdor D1 (des de
+    # qualsevol punt s'arriba a dues sortides en sentits oposats)
+    D["ALT"] = dijkstra([tuple(c) for c in np.argwhere(_mascara(G.recintos()["D1"][0]))])
     return D
 
 
-def recorridos():
-    """Para cada recinto: máximo recorrido hasta salida (la más próxima) y hasta
-    un punto con dos recorridos alternativos."""
-    D = campos()
-    rec = G.recintos()
+def recorreguts(excloure=None):
+    """Per recinte: recorregut màxim fins a la sortida més propera (amb una
+    sortida inutilitzada si s'indica) i fins a un punt amb dues alternatives."""
+    D = camps()
+    noms = [n for n in G.SALIDAS if n != excloure]
+    dmin = np.minimum.reduce([D[n] for n in noms])
     out = {}
-    dmin = np.minimum(D["SP-E"], D["SP-N"])
-    for cod, (u, _) in rec.items():
+    for cod, (u, _) in G.recintos().items():
         m = _mascara(u)
-        if not m.any():
-            continue
-        out[cod] = {
-            "salida": float(dmin[m].max()),
-            "alternativa": float(D["ALT"][m].max()),
-            "SP-E": float(D["SP-E"][m].max()),
-            "SP-N": float(D["SP-N"][m].max()),
-        }
+        out[cod] = {"sortida": float(dmin[m].max()), "alternatiu": float(D["ALT"][m].max())}
+        for n in G.SALIDAS:
+            out[cod][n] = float(D[n][m].max())
     return out
 
 
-def recorrido_interior(cod, puerta):
-    """Máximo recorrido dentro de un recinto hasta su puerta."""
-    D = dijkstra([_celda(*_punto_puerta(puerta))])
-    m = _mascara(G.recintos()[cod][0])
-    return float(D[m].max())
+def recorregut_interior(cod, porta):
+    x, y = _porta(porta)[4]
+    D = dijkstra([_cel(x, y)])
+    return float(D[_mascara(G.recintos()[cod][0])].max())
 
 
-def ocupacion():
-    rec = G.recintos()
-    out = {}
-    for cod, (u, _) in rec.items():
-        uso = G.RECINTOS[cod][3]
-        dens = DENSIDAD[uso]
-        out[cod] = 0 if dens is None else max(1, math.ceil(u.area / dens - 1e-9))
-    return out
+# ---------------------------------------------------------------- amidaments
+def amidament_envans(h=G.H_CALC):
+    """m2 per tipus: longitud a eixos (sense duplicar encontres) x altura fins
+    al forjat. Criteri: no es dedueixen buits de porta <= 4 m2 (es compensen
+    amb la formació de brancals, llindes i reforços)."""
+    return {t: L * h for t, L in G.longitud_tabiques().items()}
 
 
-def superficie_construida(cod, e_mitad=G.E_TAB / 2):
-    """Superficie construida de un recinto: hasta ejes de tabiques interiores y
-    hasta la cara exterior de muros perimetrales/núcleo (se suma el espesor
-    del muro existente en los lados contra el perímetro, 0,30 m)."""
-    rec = G.recintos()
-    _, e = rec[cod]
-    return e
-
-
-def volumen_riesgo(cod, h=G.H_LIBRE, muro=0.30):
-    """Volumen construido del recinto (criterio DB-SI tabla 2.1: superficie
-    construida incluyendo la mitad del espesor de sus cerramientos)."""
-    _, e = G.recintos()[cod]
-    # ampliar los lados que coinciden con el contorno exterior o el núcleo
-    minx, miny, maxx, maxy = e.bounds
-    ext = []
-    for lado, v, lim in (("O", minx, 0.0), ("S", miny, 0.0), ("E", maxx, G.LX), ("N", maxy, G.LY)):
-        ext.append(muro / 2 if abs(v - lim) < 1e-6 else 0.0)
-    # contra el núcleo (x = 22.10 en y<6.6 o y = 6.60 en x>22.10)
-    if abs(maxx - 22.10) < 1e-6 and miny < 6.6:
-        ext[2] = max(ext[2], 0.15)
-    if abs(miny - 6.60) < 1e-6 and minx >= 22.10 - 1e-6:
-        ext[1] = max(ext[1], 0.15)
-    sup = (maxx - minx + ext[0] + ext[2]) * (maxy - miny + ext[1] + ext[3])
-    if abs(e.area - (maxx - minx) * (maxy - miny)) > 0.05:  # no rectangular
-        sup = e.area + (maxy - miny) * (ext[0] + ext[2]) + (maxx - minx) * (ext[1] + ext[3])
-    return sup, sup * h
+def amidament_sostres():
+    tot = {}
+    for cod, (u, _) in G.recintos().items():
+        ft = G.RECINTOS[cod][4]
+        tot[ft] = tot.get(ft, 0) + u.area
+    return tot
 
 
 if __name__ == "__main__":
-    occ = ocupacion()
-    print("ocupación", occ, "total", sum(occ.values()))
-    for c in ("CE-1", "CS-1", "AC-1", "AC-2", "AC-3", "AC-4", "AI-1", "AI-2", "AI-3", "AS-1", "RC-1"):
-        s, v = volumen_riesgo(c)
-        s2, v2 = volumen_riesgo(c, 3.90)
-        print(f"{c}: construida {s:6.2f} m2  V(3,85) {v:6.1f}  V(3,90) {v2:6.1f}")
-    for k, v in recorridos().items():
+    oc = ocupacio()
+    print("ocupació", oc, "total", sum(oc.values()))
+    for c in G.RECINTOS:
+        if G.RECINTOS[c][3] == "alm":
+            s = sup_construida(c)
+            print(f"{c}: Sc {s:6.2f}  V(3,40) {s*3.4:6.1f}  V(3,90) {s*3.9:6.1f}")
+    r = recorreguts()
+    for k, v in r.items():
         print(k, {a: round(b, 1) for a, b in v.items()})
+    print("interior A1", round(recorregut_interior("A1", "P12"), 1), "A2", round(recorregut_interior("A2", "P17"), 1))
+    print(amidament_envans(), amidament_sostres())
