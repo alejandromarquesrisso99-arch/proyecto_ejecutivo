@@ -20,12 +20,12 @@ H_FT = 2.70            # cota inferior del fals sostre (Projecte Bàsic)
 PILAR = 0.35
 NUCLEO = box(22.10, 0.00, LX, 6.60)   # escala protegida, ascensor i el seu mur nord
 
-GRUIX = {"T1": 0.13, "T2": 0.13, "T3": 0.13, "T4": 0.10}
+GRUIX = {"T1": 0.13, "T2": 0.13, "T3": 0.13, "T4": 0.11}
 DESC_TIPUS = {
     "T1": "Envà general 15+15/70/15+15 BA amb llana mineral (EI 90)",
     "T2": "Envà de zona humida: 2 PPM 15 (H1) a la cara humida + 2 BA 15 (EI 90)",
     "T3": "Envà resistent al foc 2 PPF 15 / 70 / 2 PPF 15 amb llana mineral (EI 120)",
-    "T4": "Trasdossat autoportant M48 + 2 PPF 15 sobre mur existent (A2)",
+    "T4": "Trasdossat autoportant M70 + 2 PPF 15 sobre mur existent (A2)",
 }
 
 PILARES = [
@@ -63,9 +63,9 @@ TABIQUES = [
     (22.475, 6.60, 22.475, LY, "T3"),
     (22.475, 9.245, 25.40, 9.245, "T3"),
     (25.40, 6.60, 25.40, 9.245, "T3"),
-    (28.80, 6.65, 28.80, 19.10, "T4"),
-    (22.475, 19.10, 28.80, 19.10, "T4"),
-    (25.40, 6.65, 28.80, 6.65, "T4"),
+    (28.795, 6.655, 28.795, 19.095, "T4"),
+    (22.475, 19.095, 28.795, 19.095, "T4"),
+    (25.40, 6.655, 28.795, 6.655, "T4"),
 ]
 
 RECINTOS = {
@@ -105,7 +105,7 @@ PUERTAS = [
     ("P13", "D1 → S9", 0.90, "EI2 30-C5", (15.635, 15.32), "v"),
     ("P14", "D1 → V2 (2 fulles)", 1.40, "EI2 30-C5", (14.48, 16.045), "h"),
     ("P15", "V2 → aparcament (2 fulles, buit existent)", 1.40, "EI2 30-C5", (14.50, LY), "h"),
-    ("P16", "Vestíbul de l'ascensor → V1 (buit existent)", 0.90, "EI2 30-C5", (24.36, 6.60), "h"),
+    ("P16", "Vestíbul de l'ascensor → V1 (buit existent)", 0.90, "EI2 60-C5", (24.36, 6.60), "h"),
     ("P17", "V1 → A2", 0.90, "EI2 90-C5", (23.09, 9.245), "h"),
     ("PE1", "D1 → pas al pati (existent, sortida 2)", 1.60, "existent", (0.0, 5.15), "v"),
     ("PE2", "D1 → vestíbul de l'escala (existent, sortida 1)", 1.20, "existent", (22.10, 5.10), "v"),
